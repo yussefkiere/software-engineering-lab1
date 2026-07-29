@@ -5,56 +5,95 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
-use Illuminate\Http\Request;
-
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class TaskController extends Controller
 {
-    // 📖 Read: عرض كل المهام
-    public function index()
+    /**
+     * عرض قائمة المهام مع ملخص لحالاتها.
+     */
+    public function index(): View
     {
-        $tasks = Task::latest()->get(); // الأحدث أولًا
+        $tasks = Task::query()
+            ->latest()
+            ->paginate(9);
 
-        return view('tasks.index', compact('tasks'));
+        $tasksCount = Task::query()->count();
+        $completedTasksCount = Task::query()->where('is_completed', true)->count();
+        $pendingTasksCount = $tasksCount - $completedTasksCount;
+
+        return view('tasks.index', compact(
+            'tasks',
+            'tasksCount',
+            'completedTasksCount',
+            'pendingTasksCount',
+        ));
     }
 
-    // ➕ Create: حفظ مهمة جديدة
-    public function store(StoreTaskRequest $request)
+    /**
+     * عرض نموذج إنشاء مهمة جديدة.
+     */
+    public function create(): View
     {
-        Task::create($request->validated());
+        return view('tasks.create');
+    }
+
+    /**
+     * التحقق من بيانات المهمة الجديدة ثم حفظها.
+     */
+    public function store(StoreTaskRequest $request): RedirectResponse
+    {
+        $task = Task::query()->create([
+            ...$request->safe()->only(['title', 'description']),
+            'is_completed' => $request->boolean('is_completed'),
+        ]);
 
         return redirect()
-            ->route('tasks.index')
-            ->with('success', 'تمت إضافة المهمة بنجاح! ✅');
+            ->route('tasks.show', $task)
+            ->with('success', 'تم إنشاء المهمة بنجاح.');
     }
 
-    // ✏️ عرض نموذج التعديل (بفضل Route Model Binding، $task جاهز مباشرة)
-    public function edit(Task $task)
+    /**
+     * عرض تفاصيل مهمة واحدة عبر ربط النموذج التلقائي.
+     */
+    public function show(Task $task): View
+    {
+        return view('tasks.show', compact('task'));
+    }
+
+    /**
+     * عرض نموذج تعديل المهمة المحددة.
+     */
+    public function edit(Task $task): View
     {
         return view('tasks.edit', compact('task'));
     }
 
-    // 🔄 Update: تحديث مهمة موجودة
-    public function update(UpdateTaskRequest $request, Task $task)
+    /**
+     * التحقق من البيانات الجديدة ثم تحديث المهمة.
+     */
+    public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
     {
         $task->update([
-            'title'        => $request->validated('title'),
-            'description'  => $request->validated('description'),
-            'is_completed' => $request->boolean('is_completed'), // يتعامل بأمان مع صندوق اختيار غير مُفعّل
+            ...$request->safe()->only(['title', 'description']),
+            'is_completed' => $request->boolean('is_completed'),
         ]);
 
         return redirect()
-            ->route('tasks.index')
-            ->with('success', 'تم تحديث المهمة بنجاح! ✏️');
+            ->route('tasks.show', $task)
+            ->with('success', 'تم تحديث المهمة بنجاح.');
     }
 
-    // 🗑️ Delete: حذف مهمة
-    public function destroy(Task $task)
+    /**
+     * حذف المهمة ثم العودة إلى قائمة المهام.
+     */
+    public function destroy(Task $task): RedirectResponse
     {
         $task->delete();
 
         return redirect()
             ->route('tasks.index')
-            ->with('success', 'تم حذف المهمة بنجاح! 🗑️');
+            ->with('success', 'تم حذف المهمة بنجاح.');
     }
 }
