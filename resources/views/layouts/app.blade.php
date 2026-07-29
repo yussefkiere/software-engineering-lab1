@@ -1,34 +1,36 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ar" dir="rtl">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'مساحة المهام') }}</title>
 
-        <!-- Fonts -->
+        {{-- خط عربي واضح ومناسب للواجهات الحديثة. --}}
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=noto-kufi-arabic:400,500,600,700&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
+        {{-- تحميل ملفات Tailwind وJavaScript من خلال Vite. --}}
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+    <body class="font-sans text-slate-900 antialiased">
+        <div class="relative min-h-screen overflow-hidden bg-slate-50">
+            <div class="pointer-events-none absolute inset-x-0 top-0 -z-0 h-96 bg-gradient-to-b from-indigo-100/70 via-violet-50/40 to-transparent"></div>
+
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
+            {{-- عنوان الصفحة وأزرارها السياقية. --}}
             @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="relative z-10 border-b border-white/70 bg-white/70 backdrop-blur-xl">
+                    <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
-            <!-- Page Content -->
-            <main>
+            {{-- المحتوى الرئيسي لكل صفحة. --}}
+            <main class="relative z-10">
                 {{ $slot }}
             </main>
         </div>
